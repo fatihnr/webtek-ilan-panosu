@@ -1,12 +1,32 @@
-// app.js: ilanlar.json dosyasını okur, süzgeç/arama uygular ve kartları basar.
+// app.js: ilanlar.json dosyasını okur, süzgeç/arama ve Başvuracaklarım listesini yönetir.
 // Sayfayı Live Server ile açın. file:// ile açılan sayfada fetch çalışmaz.
 
 const ADRES = "ilanlar.json";
+const DEPO_ANAHTARI = "basvuracaklarim";
 const $ = (secici) => document.querySelector(secici);
 
 const ALAN_ADI = { "on-yuz": "Ön yüz", "arka-uc": "Arka uç", veri: "Veri", sistem: "Sistem" };
 
 let ilanlar = [];
+let basvuracaklarim = listeYukle();
+
+function listeYukle() {
+  try {
+    const ham = localStorage.getItem(DEPO_ANAHTARI);
+    const veri = ham ? JSON.parse(ham) : [];
+    return Array.isArray(veri) ? veri.map(Number) : [];
+  } catch {
+    return [];
+  }
+}
+
+function listeKaydet() {
+  localStorage.setItem(DEPO_ANAHTARI, JSON.stringify(basvuracaklarim));
+}
+
+function sayaciGuncelle() {
+  $("#liste-sayisi").textContent = `Başvuracaklarım: ${basvuracaklarim.length}`;
+}
 
 // Dört durum tek yerden yönetilir: yukleniyor, bos, hata, veri.
 function durum(tur, mesaj) {
@@ -33,7 +53,14 @@ function kart(ilan) {
   const aciklama = document.createElement("p");
   aciklama.textContent = ilan.aciklama;
 
-  li.append(baslik, firma, bilgi, aciklama);
+  const listede = basvuracaklarim.includes(ilan.id);
+  const dugme = document.createElement("button");
+  dugme.type = "button";
+  dugme.className = "basvur";
+  dugme.textContent = listede ? "Listemden çıkar" : "Listeme ekle";
+  if (listede) dugme.dataset.listede = "evet";
+
+  li.append(baslik, firma, bilgi, aciklama, dugme);
   return li;
 }
 
@@ -64,7 +91,27 @@ function suz() {
 $("#alan").addEventListener("change", suz);
 $("#arama").addEventListener("input", suz);
 
+// Olay delegasyonu: tüm kart düğmeleri için #ilanlar üzerinde tek dinleyici.
+$("#ilanlar").addEventListener("click", (olay) => {
+  const dugme = olay.target.closest("button.basvur");
+  if (!dugme) return;
+
+  const kartOgesi = dugme.closest("li.kart");
+  const id = Number(kartOgesi.dataset.id);
+
+  if (basvuracaklarim.includes(id)) {
+    basvuracaklarim = basvuracaklarim.filter((item) => item !== id);
+  } else {
+    basvuracaklarim.push(id);
+  }
+
+  listeKaydet();
+  sayaciGuncelle();
+  suz();
+});
+
 async function baslat() {
+  sayaciGuncelle();
   durum("yukleniyor", "İlanlar yükleniyor…");
   try {
     const yanit = await fetch(ADRES);
