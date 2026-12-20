@@ -72,6 +72,20 @@ h2 {
   padding-bottom: 0.4rem;
 }
 
+.denetimler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.denetimler div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 1 1 220px;
+}
+
 #durum {
   font-weight: 600;
   color: var(--metin-soluk);
