@@ -50,7 +50,7 @@ nav a {
 }
 
 nav a:hover,
-av a:focus-visible {
+nav a:focus-visible {
   background-color: var(--ana-acik);
   text-decoration: underline;
 }
@@ -85,6 +85,9 @@ h2 {
   list-style: none;
   padding: 0;
   margin: 1rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 1rem;
 }
 
 .kart {
@@ -184,4 +187,3 @@ footer {
   color: var(--metin-soluk);
   font-size: 0.9rem;
 }
-
